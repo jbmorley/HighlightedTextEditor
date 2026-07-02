@@ -146,7 +146,20 @@ public extension HighlightedTextEditor {
 
         var attributedText: NSAttributedString {
             didSet {
-                textView.textStorage?.setAttributedString(attributedText)
+                guard let textStorage = textView.textStorage else {
+                    return
+                }
+                // Update the attributes in-line if the string contents to stop the editor redrawing everything.
+                if (textStorage.string as NSString).isEqual(to: attributedText.string) {
+                    textStorage.beginEditing()
+                    attributedText.enumerateAttributes(in: NSRange(location: 0, length: attributedText.length),
+                                                       options: []) { attributes, range, _ in
+                        textStorage.setAttributes(attributes, range: range)
+                    }
+                    textStorage.endEditing()
+                } else {
+                    textStorage.setAttributedString(attributedText)
+                }
             }
         }
 
